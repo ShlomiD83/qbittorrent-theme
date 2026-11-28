@@ -6,7 +6,9 @@
 # https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-OLED.qbtheme
 # https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-Transparent.qbtheme
 # https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-WebUI.zip
-# https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-WebUI-Ready.zip
+# The ready-made WebUI is named for the qBittorrent version it's built for
+# (Nightseed-WebUI-qBittorrent-5.3.1.zip), so link to the release page for it:
+# https://github.com/Xtenso/qbittorrent-theme/releases/latest
 #
 # It publishes the theme files exactly as committed, so rebuild them first
 # (python tools/build_theme.py) after changing source/. The two WebUI zips are built here,
@@ -47,7 +49,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       THEMES: Nightseed.qbtheme Nightseed-Alternative.qbtheme Nightseed-OLED.qbtheme Nightseed-Transparent.qbtheme
-      ASSETS: Nightseed.qbtheme Nightseed-Alternative.qbtheme Nightseed-OLED.qbtheme Nightseed-Transparent.qbtheme Nightseed-WebUI.zip Nightseed-WebUI-Ready.zip
+      # (plus the ready-made WebUI, whose name the build step sets in READY_ZIP)
+      ASSETS: Nightseed.qbtheme Nightseed-Alternative.qbtheme Nightseed-OLED.qbtheme Nightseed-Transparent.qbtheme Nightseed-WebUI.zip
     steps:
       - uses: actions/checkout@v7
         with:
@@ -98,8 +101,11 @@ jobs:
           bash tools/build_webui_ready.sh "$version" "$RUNNER_TEMP/ready"
           find "$RUNNER_TEMP/ready" -type f -exec chmod 644 {} +
           find "$RUNNER_TEMP/ready" -exec touch -h -d '2000-01-01T00:00:00Z' {} +
-          (cd "$RUNNER_TEMP/ready" && find . -type f | LC_ALL=C sort | TZ=UTC zip -q -X -@ "$GITHUB_WORKSPACE/Nightseed-WebUI-Ready.zip")
+          # named for the qBittorrent version it's made for
+          zip_name="Nightseed-WebUI-qBittorrent-$version.zip"
+          (cd "$RUNNER_TEMP/ready" && find . -type f | LC_ALL=C sort | TZ=UTC zip -q -X -@ "$GITHUB_WORKSPACE/$zip_name")
           echo "READY_QBT_VERSION=$version" >> "$GITHUB_ENV"
+          echo "READY_ZIP=$zip_name" >> "$GITHUB_ENV"
 
       - name: Publish a release if any file differs from the latest one
         run: |
@@ -108,7 +114,7 @@ jobs:
           # A file counts as changed when the latest release lacks it or has a different copy
           prev=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           changed=""
-          for asset in $ASSETS; do
+          for asset in $ASSETS "$READY_ZIP"; do
             if [ -z "$prev" ] ||
                ! gh release download "$prev" --pattern "$asset" --output "$RUNNER_TEMP/prev-$asset" ||
                ! cmp -s "$asset" "$RUNNER_TEMP/prev-$asset"; then
@@ -147,11 +153,11 @@ jobs:
             echo
             echo "To install, download one of the theme files below (see [Four versions](https://github.com/$GITHUB_REPOSITORY#four-versions)) and follow the [install steps](https://github.com/$GITHUB_REPOSITORY#install)."
             echo
-            echo "For the WebUI: **Nightseed-WebUI-Ready.zip** is ready to use with qBittorrent $READY_QBT_VERSION on any setup, and **Nightseed-WebUI.zip** is for the linuxserver Docker image, where it rebuilds itself for every qBittorrent version. See [the WebUI steps](https://github.com/$GITHUB_REPOSITORY/tree/main/webui#install)."
+            echo "For the WebUI: **$READY_ZIP** is ready to use with qBittorrent $READY_QBT_VERSION on any setup, and **Nightseed-WebUI.zip** is for the linuxserver Docker image, where it rebuilds itself for every qBittorrent version. See [the WebUI steps](https://github.com/$GITHUB_REPOSITORY/tree/main/webui#install)."
           } > "$RUNNER_TEMP/notes.md"
 
           # $ASSETS is unquoted on purpose: one argument per file
-          gh release create "$tag" $ASSETS \
+          gh release create "$tag" $ASSETS "$READY_ZIP" \
             --target "$GITHUB_SHA" \
             --title "Nightseed ${tag#v}" \
             --notes-file "$RUNNER_TEMP/notes.md" \

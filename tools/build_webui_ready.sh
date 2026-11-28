@@ -52,9 +52,11 @@ To use one, put this folder anywhere qBittorrent can read it. Then in qBittorren
 example /path/to/nightseed-webui/auto. Save and reload the page.
 
 The folders are made for qBittorrent $version. After updating qBittorrent,
-download the newest Nightseed-WebUI-Ready.zip again: it's rebuilt for every new
-qBittorrent release. For the linuxserver Docker image, Nightseed-WebUI.zip
-rebuilds itself instead.
+download the newest one again from the latest release (it's named for the
+qBittorrent version it's built for, like this one's
+Nightseed-WebUI-qBittorrent-$version.zip): it's rebuilt for every new
+qBittorrent release. https://github.com/Xtenso/qbittorrent-theme/releases/latest
+For the linuxserver Docker image, Nightseed-WebUI.zip rebuilds itself instead.
 
 What's inside: qBittorrent's own WebUI (github.com/qbittorrent/qBittorrent, tag
 release-$version) with a link to the Nightseed stylesheet added to each page,

@@ -95,10 +95,10 @@ There are two ways to install it:
 
 ### Any setup: the ready-made download
 
-1. Download
-   [**Nightseed-WebUI-Ready.zip**](https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-WebUI-Ready.zip)
-   from the latest release. It's built for the newest qBittorrent release (the
-   release notes say which), with one folder per version.
+1. Download **Nightseed-WebUI-qBittorrent-…zip** from the
+   [latest release](https://github.com/Xtenso/qbittorrent-theme/releases/latest).
+   It's built for the newest qBittorrent release, which its name gives (for
+   example `Nightseed-WebUI-qBittorrent-5.3.1.zip`), with one folder per version.
 2. Unzip it on the machine qBittorrent runs on, anywhere qBittorrent can read.
    With Docker, mount the folder into the container.
 3. In qBittorrent: **Tools → Options → WebUI**, tick **Use alternative WebUI** and
