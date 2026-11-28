@@ -59,6 +59,8 @@ jobs:
       # The package unzips into the two folders the linuxserver image setup uses (see
       # webui/README.md). Fixed timestamps and modes, a sorted file list and no extra
       # fields make the zip identical from run to run while its contents stay the same.
+      # It has no "style" file: the script falls back to nightseed without one, so
+      # unzipping an update over the old folders keeps the version the user chose.
       - name: Build the WebUI package
         run: |
           set -euo pipefail
@@ -67,7 +69,6 @@ jobs:
           cp webui/core.css "$pkg/nightseed-src/"
           cp webui/parts/*.css "$pkg/nightseed-src/parts/"
           cp -r source/icons "$pkg/nightseed-src/icons"
-          echo nightseed > "$pkg/nightseed-src/style"
           cp webui/nightseed.sh "$pkg/custom-cont-init.d/nightseed.sh"
           find "$pkg" -type f -exec chmod 644 {} +
           chmod 755 "$pkg/custom-cont-init.d/nightseed.sh"

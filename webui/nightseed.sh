@@ -33,6 +33,14 @@
 #
 # In qBittorrent: Options -> WebUI -> Use alternative WebUI -> /config/nightseed
 
+# The image runs this as root, but everything it touches is in /config, which
+# belongs to abc, the user qBittorrent runs as. Nothing here needs root, and root
+# writing into a folder another user controls is unsafe, so carry on as abc
+# (s6-setuidgid comes with the image). Elsewhere it runs as whoever started it.
+if [ "$(id -u)" = 0 ] && id abc >/dev/null 2>&1 && command -v s6-setuidgid >/dev/null 2>&1; then
+    exec s6-setuidgid abc /bin/bash "${BASH_SOURCE[0]:-$0}" "$@"
+fi
+
 SRC="${NIGHTSEED_SRC:-/config/nightseed-src}"
 
 log() { echo "[nightseed] $*"; }

@@ -21,8 +21,9 @@ tab.
   light mode: white cards on a soft grey canvas, the same shapes and icons
   (the white ones turned dark grey) and the state colours deepened to read on
   white. It follows the WebUI's own **Options → Behavior → Color scheme**:
-  *Auto* follows the device, *Light* and *Dark* fix it. The switch is instant,
-  and each browser keeps its own choice.
+  *Auto* follows the device, *Light* and *Dark* fix it. The switch is instant.
+  From qBittorrent 5.2 a *Light* or *Dark* choice is saved in qBittorrent, so
+  it applies to every browser; on 5.1 and earlier each browser keeps its own.
 - **Nightseed Alternative Auto** (`alternative-auto`): the same for
   Alternative: Nightseed Alternative in dark mode, and the light design with
   Alternative's state icons and state-coloured progress bars in light mode.
@@ -126,21 +127,35 @@ Or give the version's name directly, without the menu:
 Reload the WebUI page afterwards.
 
 By hand: write `nightseed`, `alternative`, `oled`, `auto` or `alternative-auto` into
-`nightseed-src/style` and restart the container (or run the script as above). The script rebuilds
+`nightseed-src/style` (a new file the first time) and restart the container (or run the script as above). The script rebuilds
 `/config/nightseed` with that version; the WebUI path stays the same.
 
 The container variable `NIGHTSEED_STYLE` does the same and wins over the file.
 Rarely needed: `NIGHTSEED_SRC` and `NIGHTSEED_OUT` move the two folders
 (defaults `/config/nightseed-src` and `/config/nightseed`).
 
+## Updating
+
+With the linuxserver image, a qBittorrent update needs nothing: the script
+rebuilds the theme for the new version by itself. For a new version of the
+theme:
+
+1. Download the latest
+   [**Nightseed-WebUI.zip**](https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-WebUI.zip).
+2. Copy its files over the ones in your `nightseed-src` and
+   `custom-cont-init.d` folders. The version you chose stays, because the zip
+   has no `style` file.
+3. Run the two commands from step 3 of the install again.
+4. Restart the container and reload the WebUI page.
+
 ## Without the linuxserver image
 
-The script only needs a shell, `curl`, `tar` and `sha256sum`. Run it on the
+The script only needs bash, `curl`, `tar` and `sha256sum`. Run it on the
 qBittorrent host after each qBittorrent update, pointing it at your folders,
 for example from a clone of this repository:
 
 ```sh
-NIGHTSEED_SRC=webui NIGHTSEED_OUT=/path/to/nightseed NIGHTSEED_STYLE=oled sh webui/nightseed.sh
+NIGHTSEED_SRC=webui NIGHTSEED_OUT=/path/to/nightseed NIGHTSEED_STYLE=oled bash webui/nightseed.sh
 ```
 
 In a clone it takes the icons from `source/icons`.
