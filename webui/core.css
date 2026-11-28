@@ -60,6 +60,8 @@
     --ns-overlay: #000000;
     --ns-log-info: #64D2FF;
     --ns-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23C5C5C5'%3E%3Cpath d='M8.12 9.29 12 13.17l3.88-3.88a1 1 0 1 1 1.41 1.41l-4.59 4.59a1 1 0 0 1-1.41 0L6.7 10.7a1 1 0 0 1 1.42-1.41z'/%3E%3C/svg%3E");
+    /* the desktop's sidebar chevron (source/ui/chevron-down.svg) */
+    --ns-heading-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5' fill='none' stroke='%23F2F2F2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
     --color-accent-blue: var(--ns-control);
     --color-text-blue: #72B4F5;
@@ -532,12 +534,18 @@ li.divider {
     padding: 6px 6px 6px 14px;
 }
 
+/* section headers ("Status", "Categories", ...) as on the desktop: white 15px semibold,
+   21px in from the card's edge, with the desktop's chevron on the right. The WebUI's
+   toggle image stays (it still turns -90deg when a section collapses, so the chevron
+   then points right, like the desktop's) but its own picture is pushed out of view.
+   (flex is for qBittorrent 5.0, where the header is a block; 5.1 and later already
+   make it a flex row) */
 .filterTitle {
-    color: var(--ns-text-2);
-    font-size: 12px;
+    color: var(--ns-text);
+    display: flex;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.02em;
-    padding: 10px 0 4px 6px;
+    padding: 10px 0 4px 14px;
     text-transform: none;
 }
 
@@ -545,8 +553,19 @@ li.divider {
     padding-top: 4px;
 }
 
+.filterTitle:hover {
+    color: var(--ns-text-soft);
+}
+
 .filterTitle img {
-    opacity: 0.6;
+    align-self: center;
+    background: var(--ns-heading-chevron) center / 18px no-repeat;
+    height: 18px;
+    margin: 0 5px 0 auto;
+    object-position: -9999px 0;
+    order: 1;
+    padding: 0;
+    width: 18px;
 }
 
 ul.filterList span.link {
@@ -668,19 +687,39 @@ progress-bar {
     --color-text-white: var(--ns-bar-text, #FFFFFF);
     --color-text-default: var(--ns-text-soft);
     border: none !important;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 500;
     overflow: hidden;
 }
 
-/* qBittorrent 5.0 / 5.1 build their bars from plain elements, styled inline */
+/* The WebUI fixes its bars at 12px, too thin for the rows (the desktop's bars are about
+   half a row). zoom scales the whole bar, inside its shadow root too, to 15px; the sizes
+   here are before zoom: corners 4px -> 5px (a third of the height, like the desktop's
+   6px on 19px, so a rounded bar rather than a pill) and text 8.4px -> 10.5px, regular
+   weight as on the desktop. */
+progress-bar {
+    border-radius: 4px;
+    font-size: 8.4px;
+    font-weight: 400;
+    zoom: 1.25;
+}
+
+/* qBittorrent 5.0 / 5.1 build their bars from plain elements whose widths their script
+   sets in px, so zoom would push them out of the cell: they keep 12px, with the same
+   shape (corners a third of the height) and text */
 .progressbar_wrapper {
     border: none !important;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 500;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 400;
     overflow: hidden;
+}
+
+/* those bars are as wide as their column minus 5px, so their cells keep only 2px at
+   each side: with the usual 8px the bar ran 3px past the cell, which cut off its
+   rounded right end */
+.dynamicTable td:has(> .progressbar_wrapper),
+#transferList .dynamicTable td:has(> .progressbar_wrapper) {
+    padding-left: 2px;
+    padding-right: 2px;
 }
 
 .progressbar_dark {
@@ -736,23 +775,46 @@ progress-bar {
     padding: 3px 6px;
 }
 
+/* sections ("Transfer", "Information") as on the desktop: the title above its card,
+   10px in from the card's edge and 8px clear of it. A legend sits on its fieldset's
+   top edge, so the fieldset stays clear and the card is painted on the table under
+   the title */
 #propertiesPanel fieldset {
-    background-color: var(--ns-card-raised);
+    background-color: transparent;
     margin-top: 6px;
+    padding: 0;
 }
 
+/* (12px and 3px measure as the desktop's 10px and 8px: the line box adds room under
+   the text, and the letters sit a little further in) */
 #propertiesPanel fieldset legend {
     background-color: transparent;
-    color: var(--ns-text-2);
-    padding: 0 4px;
+    color: var(--ns-text);
+    font-weight: 400;
+    margin-bottom: 3px;
+    padding: 0 0 0 12px;
+}
+
+#propertiesPanel fieldset legend b {
+    font-weight: inherit;
+}
+
+#propertiesPanel fieldset > table {
+    background-color: var(--ns-card-raised);
+    border-collapse: separate;
+    border-radius: 12px;
+    padding: 10px 14px 12px;
 }
 
 #propertiesPanel .dynamicTableFixedHeaderDiv table {
     background-color: var(--ns-card);
 }
 
+/* the details panel's collapse button: a plain chevron, like the drop-downs', in place
+   of the stock blue disc */
 .panel-collapse,
 .panel-expand {
+    background-image: var(--ns-select-arrow);
     border-radius: 6px;
     opacity: 0.75;
 }
@@ -967,6 +1029,101 @@ div.mochaToolbarWrapper.bottom {
 .mochaToolbar .tab-menu {
     gap: 4px;
     padding: 6px 8px;
+}
+
+/* sections in Options and the dialogs (add torrent, the torrent creator, speed limits,
+   categories, the RSS downloader), as in the desktop's dialogs. A section's title sits
+   above its card, in line with the card's contents (a legend left on the card's edge
+   overlapped it, so it's taken out of the flow and set above). A section inside a card
+   is a sub-section: no card of its own, its title on the card's content edge and its
+   rows indented to where a checkbox's text starts; one whose title is a checkbox keeps
+   regular weight. (Measured against the desktop's Options: 13px from a title's text to
+   its card, 31px from one card to the next title's text.) */
+fieldset.settings:has(> legend):not(fieldset *) {
+    margin-top: 50px;
+    position: relative;
+}
+
+fieldset.settings:has(> legend):not(fieldset *):first-child {
+    margin-top: 34px;
+}
+
+fieldset.settings:not(fieldset *) > legend {
+    background: none;
+    border-radius: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    left: 10px;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    top: -27px;
+}
+
+fieldset.settings fieldset {
+    background: none;
+    border: none;
+    border-radius: 0;
+    margin: 10px 0 0;
+    padding: 0 0 0 24px;
+}
+
+fieldset.settings fieldset > legend {
+    background: none;
+    border-radius: 0;
+    font-size: 13.3px;
+    font-weight: 600;
+    margin: 0 0 0 -21px;
+    padding: 0;
+}
+
+fieldset.settings legend:has(input[type="checkbox"]) label {
+    font-weight: inherit;
+}
+
+fieldset.settings fieldset > legend:has(input[type="checkbox"]) {
+    font-weight: 400;
+}
+
+/* Dialogs whose size the WebUI fixes for the stock look need room for the titles. The
+   speed limits window has no scrollbars (at that size the theme already cut off its
+   Apply button), so it takes its content's height; the category window gets a minimum
+   height its content fits in, and can still be resized; the add torrent dialog's Files
+   section fills its column, less the room above it for its title */
+#globalSpeedLimitsPage,
+#globalSpeedLimitsPage_overlay,
+#globalSpeedLimitsPage_contentWrapper {
+    height: auto !important;
+}
+
+/* (the window's frame is laid out absolutely, so it's put back in the flow for the
+   window to wrap it) */
+#globalSpeedLimitsPage_overlay {
+    position: relative !important;
+}
+
+#newCategoryPage,
+#newCategoryPage_overlay {
+    min-height: 526px;
+}
+
+#newCategoryPage_contentWrapper {
+    min-height: 476px;
+}
+
+#filesColumn > fieldset.settings {
+    height: calc(100% - 34px) !important;
+}
+
+/* the RSS downloader's rule settings sit between two column headings ("Download
+   Rules", "Matching RSS Articles"), so their title matches those, on the same line */
+#ruleSettings {
+    margin-top: 29px;
+}
+
+#ruleSettings > legend {
+    font-size: 13px;
+    font-weight: 700;
 }
 
 /* the dialog pages that open in their own frame: same card colour as the window
