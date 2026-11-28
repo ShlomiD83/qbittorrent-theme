@@ -104,9 +104,10 @@ If you delete or move the theme file later, qBittorrent falls back to its defaul
 Running qBittorrent headless, in Docker or on a NAS? [`webui/`](webui) has
 Nightseed for the browser interface too: Nightseed, Alternative, OLED, and Auto
 versions of Nightseed and Alternative that add a light design for the WebUI's
-light mode. A start-up script for the
-linuxserver Docker image rebuilds it for each qBittorrent version. See
-[its README](webui/README.md).
+light mode. Each release has it ready-made for the newest qBittorrent
+(**Nightseed-WebUI-Ready.zip**: unzip it and point qBittorrent at it), and a
+start-up script for the linuxserver Docker image (**Nightseed-WebUI.zip**)
+rebuilds it for each qBittorrent version. See [its README](webui/README.md).
 
 ## Known limitations
 

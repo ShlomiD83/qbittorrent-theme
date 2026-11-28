@@ -58,8 +58,8 @@ qBittorrent's window, and a web page can't see past the browser.
 
 qBittorrent's *alternative WebUI* option swaps its whole WebUI for a folder of
 files, and those files have to match the qBittorrent version that serves them.
-So the theme doesn't ship a copy of qBittorrent's WebUI. Instead
-`nightseed.sh` builds one:
+So the repository has no copy of qBittorrent's WebUI. Instead `nightseed.sh`
+builds one:
 
 1. It reads the qBittorrent version: from the linuxserver image's
    `/build_version`, or from `qbittorrent-nox --version`.
@@ -76,7 +76,8 @@ download fails, the current theme stays as it is.
 
 With the [linuxserver/qbittorrent](https://docs.linuxserver.io/images/docker-qbittorrent/)
 image the script runs at every container start, before qBittorrent, so the
-theme rebuilds itself after an image update.
+theme rebuilds itself after an image update. For every other setup, each release
+also has the same build ready-made for the newest qBittorrent release.
 
 It's tested with qBittorrent 5.0, 5.1, 5.2 and 5.3. Older versions build their
 WebUI too differently: they get the stock WebUI, so it keeps working, and the
@@ -84,7 +85,31 @@ theme comes back after an upgrade.
 
 ## Install
 
-For the linuxserver/qbittorrent Docker image:
+There are two ways to install it:
+
+- **Any setup** (the desktop app with its WebUI on, a NAS, any Docker image,
+  `qbittorrent-nox`): the ready-made download. Unzip it and point qBittorrent at
+  it; download it again after updating qBittorrent.
+- **The linuxserver/qbittorrent Docker image**: the start-up script, which
+  rebuilds the theme by itself after every qBittorrent update.
+
+### Any setup: the ready-made download
+
+1. Download
+   [**Nightseed-WebUI-Ready.zip**](https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-WebUI-Ready.zip)
+   from the latest release. It's built for the newest qBittorrent release (the
+   release notes say which), with one folder per version.
+2. Unzip it on the machine qBittorrent runs on, anywhere qBittorrent can read.
+   With Docker, mount the folder into the container.
+3. In qBittorrent: **Tools → Options → WebUI**, tick **Use alternative WebUI** and
+   enter the full path of the version's folder as qBittorrent sees it, for
+   example `/path/to/nightseed-webui/auto`. Save and reload the page.
+
+After updating qBittorrent, download the zip again and replace the folder: it's
+rebuilt for every new qBittorrent release. On an older qBittorrent, build it
+with the script instead (see [Without the linuxserver image](#without-the-linuxserver-image)).
+
+### The linuxserver/qbittorrent Docker image
 
 1. Download
    [**Nightseed-WebUI.zip**](https://github.com/Xtenso/qbittorrent-theme/releases/latest/download/Nightseed-WebUI.zip)
@@ -117,7 +142,11 @@ To go back to the stock WebUI, untick **Use alternative WebUI**.
 
 ## Choosing the version
 
-The quickest way is the script's menu. It saves your choice and rebuilds straight away:
+With the ready-made download, each version is its own folder: point **Use
+alternative WebUI** at another one.
+
+With the linuxserver image, the quickest way is the script's menu. It saves your
+choice and rebuilds straight away:
 
 ```sh
 docker exec -it qbittorrent bash /custom-cont-init.d/nightseed.sh choose
@@ -137,6 +166,9 @@ Rarely needed: `NIGHTSEED_SRC` and `NIGHTSEED_OUT` move the two folders
 
 ## Updating
 
+With the ready-made download, download the newest zip and replace the folder,
+after a qBittorrent update or for a new version of the theme.
+
 With the linuxserver image, a qBittorrent update needs nothing: the script
 rebuilds the theme for the new version by itself. For a new version of the
 theme:
@@ -151,7 +183,9 @@ theme:
 
 ## Without the linuxserver image
 
-The script only needs bash, `curl`, `tar` and `sha256sum`. Run it on the
+The ready-made download (see [Install](#install)) is the easiest. The script is
+for building it yourself, for example for an older qBittorrent or to automate
+it. It only needs bash, `curl`, `tar` and `sha256sum`. Run it on the
 qBittorrent host after each qBittorrent update, pointing it at your folders,
 for example from a clone of this repository:
 
