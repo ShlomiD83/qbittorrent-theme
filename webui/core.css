@@ -1351,8 +1351,40 @@ body:has(#loginform) .login-input {
         inset: 0 0 0 6px;
     }
 
+    /* the sidebar becomes a rail of the status filters as icons: at its stock 210px it
+       took more than half a phone's width. Categories, tags and trackers need their
+       names to be told apart, so they're left for a wider screen (a phone turned
+       sideways gets the full sidebar). The WebUI sizes both columns inline, so the
+       widths are overridden: a 52px rail, and the list takes the rest less the 8px
+       column handle (unless the sidebar is hidden from the View menu) */
+    #filtersColumn {
+        width: 52px !important;
+    }
+
+    #filtersColumn:not(.invisible) ~ #mainColumn {
+        width: calc(100% - 60px) !important;
+    }
+
     #Filters {
-        padding-left: 10px;
+        padding: 6px 4px 6px 10px;
+    }
+
+    #Filters .filterTitle,
+    #categoryFilterList,
+    #tagFilterList,
+    #trackerFilterList {
+        display: none;
+    }
+
+    #statusFilterList span.link {
+        font-size: 0;
+        gap: 0;
+        justify-content: center;
+        padding: 9px 0;
+    }
+
+    #statusFilterList span.link img {
+        margin: 0;
     }
 
     #propertiesPanel_header {

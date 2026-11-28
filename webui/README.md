@@ -6,8 +6,9 @@ as closely as a browser allows: the menu bar and toolbar as one floating card,
 the sidebar and details panel as cards on the dark canvas, pill-shaped
 selections, the green gradient progress bars, the same colour-coded icons
 (from `source/icons`) and rows coloured by torrent state. It also has a layout
-for phones: a compact header, no permanent scrollbars and a one-column General
-tab.
+for phones: a compact header, the status filters as a narrow column of icons
+(turn the phone sideways for categories, tags and trackers), no permanent
+scrollbars and a one-column General tab.
 
 ## Five versions
 
