@@ -16,6 +16,9 @@ ICONS = HERE.parent / "source" / "icons"
 UI = HERE.parent / "source" / "ui"
 
 # Palette (Apple system colours, as used by the concept)
+# The WebUI's light mode darkens an icon only when every colour in it is a pure grey
+# (R = G = B) of #B0B0B0 or lighter (is_neutral_icon in webui/nightseed.sh). Keep WHITE,
+# LIGHT and MUTED like that, or those icons stay white on the WebUI's white cards.
 WHITE = "#FFFFFF"
 LIGHT = "#EDEDED"   # general menu / dialog glyphs
 MUTED = "#C5C5C5"   # properties tab bar, search glyph
