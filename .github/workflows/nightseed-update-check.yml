@@ -1,0 +1,93 @@
+# Checks Xtenso/qbittorrent-theme once a day and opens an issue in this fork (which
+# notifies you) when a release changes Nightseed-WebUI.zip, the Docker package.
+# Releases that leave that zip as it was (desktop themes or docs only) are skipped:
+# the zip is built byte for byte the same when its contents haven't changed, so its
+# SHA-256 digest says whether there's anything new for the Pi.
+#
+# Each issue's title carries the first 12 characters of the zip's digest, so the
+# same zip is reported once. The first run records the current release in a closed
+# issue as the starting point, without asking you to update.
+#
+# To update the Pi: ~/update-nightseed.sh
+
+name: Nightseed update check
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # daily, 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Release to check: latest, or tags/<tag> (for testing)"
+        default: latest
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    # this fork only: never in the upstream repository or someone else's fork
+    if: github.repository == 'ShlomiD83/qbittorrent-theme'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      UPSTREAM: Xtenso/qbittorrent-theme
+      RELEASE: ${{ inputs.release || 'latest' }}
+      LABEL: nightseed-update
+      NOTIFY: ShlomiD83
+    steps:
+      - name: Compare the latest Nightseed-WebUI.zip with the last one reported
+        run: |
+          set -euo pipefail
+
+          rel="$(gh api "repos/$UPSTREAM/releases/$RELEASE")"
+          tag="$(jq -r '.tag_name' <<<"$rel")"
+          url="$(jq -r '.html_url' <<<"$rel")"
+          digest="$(jq -r '.assets[] | select(.name == "Nightseed-WebUI.zip") | .digest' <<<"$rel")"
+          if [ -z "$digest" ] || [ "$digest" = null ]; then
+            echo "::error::$tag has no Nightseed-WebUI.zip with a digest"
+            exit 1
+          fi
+          short="${digest#sha256:}"
+          short="${short:0:12}"
+          echo "Release $tag, Nightseed-WebUI.zip $short"
+
+          gh label create "$LABEL" --color 5319e7 \
+            --description "A new Nightseed WebUI release to install" --force >/dev/null
+
+          issues="$(gh issue list --label "$LABEL" --state all --limit 500 --json title)"
+          if jq -e --arg s "$short" 'any(.[]; .title | contains($s))' <<<"$issues" >/dev/null; then
+            echo "Already reported; nothing to do."
+            exit 0
+          fi
+
+          if [ "$(jq 'length' <<<"$issues")" = 0 ]; then
+            # first run: record where you are now instead of asking you to update
+            n="$(gh issue create --label "$LABEL" \
+              --title "Nightseed WebUI: watching from $tag (zip $short)" \
+              --body "Started watching Xtenso/qbittorrent-theme for Nightseed WebUI updates. You're on [$tag]($url); a new issue will open here, mentioning @$NOTIFY, when a release changes Nightseed-WebUI.zip.")"
+            gh issue close "$n" >/dev/null
+            echo "Recorded $tag as the starting point: $n"
+            exit 0
+          fi
+
+          body="$(cat <<EOF
+          @$NOTIFY a new Nightseed WebUI release is out: **[$tag]($url)**.
+
+          Its Nightseed-WebUI.zip changed (sha256 \`$short…\`), so the Pi has something new.
+
+          On the Pi:
+
+          \`\`\`sh
+          ~/update-nightseed.sh --dry-run
+          ~/update-nightseed.sh
+          \`\`\`
+
+          Then reload the WebUI page (Ctrl+Shift+R) and close this issue.
+          EOF
+          )"
+          n="$(gh issue create --label "$LABEL" \
+            --title "Nightseed WebUI update: $tag (zip $short)" --body "$body")"
+          echo "Opened $n"
