@@ -127,8 +127,8 @@ image (**Nightseed-WebUI.zip**) rebuilds it for each qBittorrent version. See
   right behind qBittorrent, white text gets hard to read.
 - **Nightseed OLED**: Windows draws the title bar, so it stays dark grey rather
   than black.
-- **Shared icons**: a theme gets one icon per id. The toolbar *Resume* button
-  and the sidebar *Running* filter share one (white here). *Downloading* and
+- **Shared icons**: a theme gets one icon per id. The toolbar *Start* button
+  and the sidebar *Running* filter share one (green here). *Downloading* and
   *Seeding* share theirs with the status bar's download and upload speeds (the
   green and blue arrows).
 - **Details panel tab buttons** (General, Trackers, …) sit just below the details
