@@ -18,6 +18,9 @@
      controls    #356EBF   checked checkboxes / radio buttons, slider fill: the dark end
                            of the qBittorrent logo's gradient (white marks on it: 5.1:1);
                            menu check marks use its light end, #72B4F5 (ui/menu-*.svg)
+     remove      #C93A31   the button that deletes, in confirmation boxes (white on it:
+                           5.1:1); #FF6B61 is the label of delete buttons in forms.
+                           Icon colours are in tools/make_icons.py
    ========================================================================== */
 
 * {
@@ -56,6 +59,20 @@ QWidget:disabled {
    always before the button is styled, and never changed */
 FileSystemPathEdit > QToolButton {
     qproperty-icon: url(":/uitheme/icons/folder-documents.svg");
+}
+
+/* Options > WebUI, the three API key buttons: the dialog's layout gives them icons from
+   qBittorrent's own set, whatever the theme, before the buttons are styled */
+OptionsDialog #btnWebUIAPIKeyCopy {
+    qproperty-icon: url(":/uitheme/icons/edit-copy.svg");
+}
+
+OptionsDialog #btnWebUIAPIKeyRotate {
+    qproperty-icon: url(":/uitheme/icons/view-refresh.svg");
+}
+
+OptionsDialog #btnWebUIAPIKeyDelete {
+    qproperty-icon: url(":/uitheme/icons/list-remove.svg");
 }
 
 /* the confirmation before an automatic exit / shutdown (32px): set right after setupUi,
@@ -1024,6 +1041,53 @@ QPushButton::menu-indicator {
     width: 12px;
     height: 12px;
     right: -6px;
+}
+
+/* The button that carries out a removal, in the boxes that ask first, is red. These
+   buttons have no names, only texts, and Qt settles which rules match while a button
+   still has Qt's own text: the torrent box's "Remove torrent" is an "OK" at that point.
+   The box is found by the window it belongs to, or by its title where that window asks
+   harmless questions too. The texts here are the English ones: tools/build_theme.py
+   repeats these selectors for the other languages (it expects one per line). */
+DeletionConfirmationDialog QPushButton[text="OK"],
+RSSWidget QMessageBox QPushButton[text="&Yes"],
+AutomatedRssDownloader QMessageBox QPushButton[text="&Yes"],
+PeerListWidget QMessageBox QPushButton[text="&Yes"],
+TrackersFilterWidget QMessageBox QPushButton[text="&Yes"],
+QMessageBox[windowTitle="Remove All Tags"] QPushButton[text="&Yes"],
+QMessageBox[windowTitle="Delete API key"] QPushButton[text="&Yes"] {
+    background-color: #C93A31;
+    border-color: #C93A31;
+}
+
+DeletionConfirmationDialog QPushButton[text="OK"]:hover,
+RSSWidget QMessageBox QPushButton[text="&Yes"]:hover,
+AutomatedRssDownloader QMessageBox QPushButton[text="&Yes"]:hover,
+PeerListWidget QMessageBox QPushButton[text="&Yes"]:hover,
+TrackersFilterWidget QMessageBox QPushButton[text="&Yes"]:hover,
+QMessageBox[windowTitle="Remove All Tags"] QPushButton[text="&Yes"]:hover,
+QMessageBox[windowTitle="Delete API key"] QPushButton[text="&Yes"]:hover {
+    background-color: #D9483E;
+    border-color: #D9483E;
+}
+
+DeletionConfirmationDialog QPushButton[text="OK"]:pressed,
+RSSWidget QMessageBox QPushButton[text="&Yes"]:pressed,
+AutomatedRssDownloader QMessageBox QPushButton[text="&Yes"]:pressed,
+PeerListWidget QMessageBox QPushButton[text="&Yes"]:pressed,
+TrackersFilterWidget QMessageBox QPushButton[text="&Yes"]:pressed,
+QMessageBox[windowTitle="Remove All Tags"] QPushButton[text="&Yes"]:pressed,
+QMessageBox[windowTitle="Delete API key"] QPushButton[text="&Yes"]:pressed {
+    background-color: #B3312A;
+    border-color: #B3312A;
+}
+
+/* Delete buttons in forms only take an entry off a list until the form's own OK, so they
+   stay grey, with a red label */
+OptionsDialog #removeWatchedFolderButton:enabled,
+BanListOptionsDialog #buttonDeleteIP:enabled,
+IPSubnetWhitelistOptionsDialog #buttonDeleteIPSubnet:enabled {
+    color: #FF6B61;
 }
 
 QToolButton {

@@ -11,6 +11,7 @@
      text        #FFFFFF / secondary #A1A1A6 / disabled #6E6E73
      accent      #1C7C3E -> #279A4A   progress gradient
      controls    #356EBF   checkboxes, radios, sliders
+     remove      #C93A31   the button that deletes, in confirmation dialogs
      radii       12 cards, 9 inputs, 8 row / item highlights
    ========================================================================== */
 
@@ -37,6 +38,9 @@
     --ns-red: #FF453A;
     --ns-orange: #FF9F0A;
     --ns-control: #356EBF;
+    --ns-remove: #C93A31;
+    --ns-remove-hover: #D9483E;
+    --ns-remove-pressed: #B3312A;
     --ns-progress: linear-gradient(90deg, #1C7C3E, #279A4A);
     --ns-progress-off: linear-gradient(90deg, #3A3A3E, #4C4C52);
     --ns-progress-off-text: #C7C7CC;
@@ -259,6 +263,28 @@ button:hover:not(:disabled) {
 input:is([type="button"], [type="submit"], [type="reset"]):active:not(:disabled),
 button:active:not(:disabled) {
     background-color: var(--ns-pressed);
+}
+
+/* the button that carries out a removal: torrents, and with #confirmBtn trackers, RSS
+   feeds, RSS rules and their episode lists (only those dialogs use the id, 5.0 to 5.3).
+   Deleting the API key shares its dialog with generating one, so that button stays grey. */
+#confirmDeletionButton,
+#confirmBtn {
+    background-color: var(--ns-remove);
+    border-color: var(--ns-remove);
+    color: #FFFFFF;
+}
+
+#confirmDeletionButton:hover:not(:disabled),
+#confirmBtn:hover:not(:disabled) {
+    background-color: var(--ns-remove-hover);
+    border-color: var(--ns-remove-hover);
+}
+
+#confirmDeletionButton:active:not(:disabled),
+#confirmBtn:active:not(:disabled) {
+    background-color: var(--ns-remove-pressed);
+    border-color: var(--ns-remove-pressed);
 }
 
 :focus-visible {

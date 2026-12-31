@@ -42,6 +42,14 @@ DONE_PURPLE = "#A371F7"
 # the light end to stay legible on the #2E2E2E menu (6.2:1; the dark end is 2.7:1).
 LOGO_BLUE_LIGHT = "#72B4F5"
 
+# Actions, in the toolbar, menus and dialogs: the colour says what the button does. The
+# others stay white or light grey, so that these stand out (a few share a sidebar filter's
+# icon, and its colour). The stylesheet colours the delete buttons in dialogs.
+ADD = LOGO_BLUE_LIGHT
+REMOVE = RED
+START = GREEN
+STOP = ORANGE       # not the PINK of the sidebar's Stopped filter, which is too close to REMOVE
+
 
 def material(name):
     svg = (MATERIAL / f"{name}.svg").read_text(encoding="utf-8")
@@ -89,14 +97,14 @@ CUSTOM = {
 }
 
 ICON_MAP = {
-    # --- main toolbar (white, as in the concept)
-    "insert-link": ("link", WHITE),
-    "list-add": ("note_add", WHITE),
-    "list-remove": ("delete", WHITE),
-    "torrent-start": ("play_arrow", WHITE),
-    "torrent-stop": ("pause", WHITE),
-    "torrent-start-forced": ("fast_forward", WHITE),
-    "pause-session": ("pause_circle_outline", WHITE),
+    # --- main toolbar (white, as in the concept, except for the coloured actions)
+    "insert-link": ("link", ADD),
+    "list-add": ("note_add", ADD),
+    "list-remove": ("delete", REMOVE),
+    "torrent-start": ("play_arrow", START),
+    "torrent-stop": ("pause", STOP),
+    "torrent-start-forced": ("fast_forward", START),
+    "pause-session": ("pause_circle_outline", STOP),
     "go-top": ("@custom", WHITE),
     "go-up": ("@custom", WHITE),
     "go-down": ("@custom", WHITE),
@@ -106,7 +114,6 @@ ICON_MAP = {
     "torrent-creator": ("edit_note", WHITE),
     # --- search box
     "edit-find": ("search", "#C3C3C3"),
-    "edit-clear": ("backspace", MUTED),
     # --- status filters (sidebar)
     "filter-all": ("folder", YELLOW),
     "downloading": ("@custom", GREEN),
@@ -138,6 +145,7 @@ ICON_MAP = {
     "slow": ("speed", TEAL),
     "speedometer": ("speed", LIGHT),
     # --- menus, dialogs, everything else
+    "edit-clear": ("backspace", REMOVE),   # remove a category, tag, tracker, feed…; clear a log
     "application-exit": ("power_settings_new", LIGHT),
     "application-rss": ("rss_feed", ORANGE),
     "application-url": ("link", LIGHT),
@@ -148,7 +156,7 @@ ICON_MAP = {
     "edit-rename": ("drive_file_rename_outline", LIGHT),
     "fileicon": ("insert_drive_file", MUTED),
     "folder-documents": ("folder_open", MUTED),
-    "folder-new": ("create_new_folder", LIGHT),
+    "folder-new": ("create_new_folder", ADD),
     "folder-remote": ("swap_vert", LIGHT),
     "hash": ("tag", LIGHT),
     "help-contents": ("menu_book", LIGHT),
@@ -157,8 +165,8 @@ ICON_MAP = {
     "mail-inbox": ("inbox", LIGHT),
     "name": ("label", LIGHT),
     "network-connect": ("lan", LIGHT),
-    "peers-add": ("person_add", LIGHT),
-    "peers-remove": ("person_remove", LIGHT),
+    "peers-add": ("person_add", ADD),
+    "peers-remove": ("person_remove", REMOVE),
     "plugins": ("extension", LIGHT),
     "preferences-advanced": ("tune", LIGHT),
     "preferences-bittorrent": ("hub", LIGHT),

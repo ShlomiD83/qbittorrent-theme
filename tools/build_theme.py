@@ -1,9 +1,9 @@
 """Pack source/ into the theme files (Qt binary resource bundles):
 
-  Nightseed.qbtheme              source/ as it is
-  Nightseed-Alternative.qbtheme  the same source with the ALTERNATIVE changes below
-  Nightseed-OLED.qbtheme         the same source with the OLED changes below
-  Nightseed-Transparent.qbtheme  the same source with the TRANSPARENT changes below
+  Nightseed.qbtheme              source/, with its BUTTON TEXTS in every language (below)
+  Nightseed-Alternative.qbtheme  the same with the ALTERNATIVE changes below
+  Nightseed-OLED.qbtheme         the same with the OLED changes below
+  Nightseed-Transparent.qbtheme  the same with the TRANSPARENT changes below
 
 qBittorrent registers a bundle with QResource::registerResource(file, "/uitheme"),
 i.e. it maps the bundle's root to :/uitheme itself -- so the files must be stored
@@ -33,6 +33,14 @@ ALT_OUTPUT = ROOT / "Nightseed-Alternative.qbtheme"
 OLED_OUTPUT = ROOT / "Nightseed-OLED.qbtheme"
 TRANSPARENT_OUTPUT = ROOT / "Nightseed-Transparent.qbtheme"
 QRC = SOURCE / "resources.qrc"
+TEXTS = Path(__file__).resolve().parent / "dialog_texts.json"
+
+# --- BUTTON TEXTS -----------------------------------------------------------------
+# A stylesheet can find some dialog buttons only by their text (the red delete buttons:
+# see "carries out a removal" in stylesheet.qss, which has the English texts). In any
+# other language those selectors match nothing, so each one is repeated with the texts
+# in dialog_texts.json. A text that is missing there just leaves that button grey.
+TEXT_SELECTOR = re.compile(r'^(\S.*\[text="(OK|&Yes)"\]\S*?)(,| \{)$', re.M)
 
 # --- ALTERNATIVE ------------------------------------------------------------------
 # Nightseed Alternative is the same source with four differences (the README's
@@ -162,6 +170,27 @@ def write_qrc():
     return len(files)
 
 
+def translate_buttons(src):
+    """Repeat the selectors that name a button by its English text for the other languages."""
+    texts = json.loads(TEXTS.read_text(encoding="utf-8"))
+
+    def repeat(m):
+        selector, text, end = m.groups()
+        title = re.search(r'\[windowTitle="([^"]+)"\]', selector)
+        if title:
+            pairs = texts["titles"][title.group(1)]
+            others = [selector.replace(title.group(1), t).replace(f'"{text}"', f'"{b}"') for t, b in pairs]
+        else:
+            others = [selector.replace(f'"{text}"', f'"{b}"') for b in texts[text]]
+        return ",\n".join([selector] + others) + end
+
+    qss_path = src / "stylesheet.qss"
+    qss, n = TEXT_SELECTOR.subn(repeat, qss_path.read_text(encoding="utf-8"))
+    if not n:
+        sys.exit("no selectors with a button text in stylesheet.qss (one per line is expected)")
+    qss_path.write_text(qss, encoding="utf-8")
+
+
 def make_alternative(src):
     """Turn a copy of source/ into the Alternative's source."""
     qss_path = src / "stylesheet.qss"
@@ -264,9 +293,9 @@ def make_transparent(src):
 
 
 def keep_source_times(variant):
-    """Give the files a variant rewrote their source file's timestamp. rcc stores each file's
-    modification time in the bundle, so without this every rebuild of a variant differs byte
-    for byte, and the release workflow (which compares bytes) would publish a new release."""
+    """Give the files a build rewrote their source file's timestamp. rcc stores each file's
+    modification time in the bundle, so without this every rebuild differs byte for byte,
+    and the release workflow (which compares bytes) would publish a new release."""
     for path in variant.rglob("*"):
         original = SOURCE / path.relative_to(variant)
         if path.is_file() and original.is_file():
@@ -288,14 +317,14 @@ def pack(rcc, src, out):
 def main():
     count = write_qrc()
     rcc = find_rcc()
-    size = pack(rcc, SOURCE, OUTPUT)
-    print(f"packed {count} files -> {OUTPUT} ({size // 1024} KiB)")
-    for make, out in ((make_alternative, ALT_OUTPUT), (make_oled, OLED_OUTPUT),
+    for make, out in ((None, OUTPUT), (make_alternative, ALT_OUTPUT), (make_oled, OLED_OUTPUT),
                       (make_transparent, TRANSPARENT_OUTPUT)):
         with tempfile.TemporaryDirectory() as tmp:
             variant = Path(tmp) / "source"
             shutil.copytree(SOURCE, variant)
-            make(variant)
+            translate_buttons(variant)
+            if make:
+                make(variant)
             keep_source_times(variant)
             size = pack(rcc, variant, out)
         print(f"packed {count} files -> {out} ({size // 1024} KiB)")
