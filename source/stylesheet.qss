@@ -1537,8 +1537,11 @@ OptionsDialog {
     min-height: 700px;
 }
 
-/* The page list is a compact card like the main sidebar, with icon + text rows,
-   fixed at 120px + padding ("Connection" gets even insets).
+/* The page list is a compact card like the main sidebar, with icon + text rows.
+   160px (+ padding) shows the page names in full in most languages, also in fonts
+   wider than Segoe UI ("Connection" needs 124px in Inter). It is only a minimum:
+   the longest names need up to 235px, so the splitter must stay free to widen the
+   list. Rows always fill it; the grid's width only matters if it is the larger one.
    qBittorrent sets every entry's height in code (~63px with the System style, sized
    for icon-above-text tiles), so a stylesheet item height is ignored. The grid puts
    the rows on a 40px pitch instead. Each entry is still 63px tall and overlaps the
@@ -1549,11 +1552,10 @@ OptionsDialog QListWidget {
     border: none;
     border-radius: 12px;
     padding: 6px;
-    min-width: 120px;
-    max-width: 120px;
+    min-width: 160px;
     qproperty-iconSize: 20px 20px;
     qproperty-viewMode: ListMode;
-    qproperty-gridSize: 120px 40px;
+    qproperty-gridSize: 160px 40px;
 }
 
 OptionsDialog QListWidget::item {
